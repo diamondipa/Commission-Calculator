@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commission Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .output {
+            background: #e8f4f8;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #2196F3;
+        }
+        input {
+            padding: 10px;
+            margin: 10px 0;
+            width: 200px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Commission Calculator</h1>
+        <div id="inputSection">
+            <p>Enter sales amounts (enter "Done" when finished):</p>
+            <input type="text" id="saleInput" placeholder="Enter sale amount">
+            <button onclick="addSale()">Add Sale</button>
+            <button onclick="calculateCommission()">Done</button>
+            <p id="salesList"></p>
+        </div>
+        <div id="outputSection" class="output" style="display:none;">
+            <!-- Output will appear here -->
+        </div>
+    </div>
+
+    <script>
+        let sales = [];
+        let userName = "Salesperson"; // You can prompt for this
+        
+        function addSale() {
+            const input = document.getElementById('saleInput');
+            const value = input.value.trim();
+            
+            if (value.toLowerCase() === 'done') {
+                calculateCommission();
+                return;
+            }
+            
+            const amount = parseFloat(value);
+            if (!isNaN(amount) && amount >= 0) {
+                sales.push(amount);
+                updateSalesList();
+                input.value = '';
+            } else {
+                alert("Please enter a valid dollar amount");
+            }
+        }
+        
+        function updateSalesList() {
+            const list = document.getElementById('salesList');
+            list.innerHTML = "<strong>Sales entered:</strong><br>" + 
+                             sales.map(s => "$" + s.toFixed(2)).join(", ");
+        }
+        
+        function calculateCommission() {
+            let subtotal = 0;
+            
+            // Calculate subtotal
+            for (let i = 0; i < sales.length; i++) {
+                subtotal += sales[i];
+            }
+            
+            // Determine commission rate
+            let rate = 0;
+            if (subtotal > 0 && subtotal < 500) {
+                rate = 0.05;
+            } else if (subtotal >= 500 && subtotal < 1000) {
+                rate = 0.10;
+            } else if (subtotal >= 1000) {
+                rate = 0.15;
+            }
+            
+            // Calculate commission and total
+            const commission = subtotal * rate;
+            const totalEarnings = subtotal + commission;
+            
+            // Display results
+            const output = document.getElementById('outputSection');
+            output.innerHTML = `
+                <h2>Hello ${userName}, Here is your Weekly Commission Report.</h2>
+                <p>Your sales total is <strong>$${subtotal.toFixed(2)}</strong>, 
+                so your commission rate is <strong>${(rate * 100).toFixed(2)}%</strong></p>
+                <p>Your total commission is <strong>$${commission.toFixed(2)}</strong>.</p>
+                <p>Your total earnings are <strong>$${totalEarnings.toFixed(2)}</strong></p>
+            `;
+            output.style.display = 'block';
+        }
+        
+        // Allow Enter key to add sales
+        document.getElementById('saleInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addSale();
+            }
+        });
+    </script>
+</body>
+</html>
